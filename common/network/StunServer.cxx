@@ -65,6 +65,10 @@ namespace network {
         return setting.empty() || setting == "auto";
     }
 
+    bool disablesStunServers(const std::string &setting) {
+        return setting == "none" || setting == "off";
+    }
+
     std::optional<StunServer> parseStunServer(const std::string &setting) {
         for (const char *scheme: unsupportedSchemes)
             if (startsWith(setting, scheme))

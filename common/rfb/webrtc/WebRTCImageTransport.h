@@ -43,6 +43,9 @@ namespace network {
             std::string publicIP;
             uint16_t portRangeBegin = 0;
             uint16_t portRangeEnd = 0;
+            uint16_t publicPort = 0;
+            uint16_t mtu = 0;
+            bool enableIceUdpMux = false;
         };
 
         enum class IceState

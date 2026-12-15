@@ -31,12 +31,16 @@ namespace network {
         return !ip.empty() && ip.rfind("127.", 0) != 0 && ip != "::1";
     }
 
-    inline std::optional<rtc::Candidate> publicIPCandidate(const rtc::Candidate &cand, const std::string &publicIP) {
+    inline std::optional<rtc::Candidate> publicIPCandidate(
+        const rtc::Candidate &cand, const std::string &publicIP, uint16_t publicPort = 0) {
         if (!usablePublicIP(publicIP) || cand.type() != rtc::Candidate::Type::Host)
             return std::nullopt;
         const auto addr = cand.address();
         const auto port = cand.port();
-        if (!addr || !port || *addr == publicIP)
+        if (!addr || !port)
+            return std::nullopt;
+        const uint16_t targetPort = publicPort ? publicPort : *port;
+        if (*addr == publicIP && *port == targetPort)
             return std::nullopt;
         const bool publicIsV6 = publicIP.find(':') != std::string::npos;
         const bool candIsV6 = cand.family() == rtc::Candidate::Family::Ipv6;
@@ -44,7 +48,7 @@ namespace network {
             return std::nullopt;
         try {
             rtc::Candidate mirrored = cand;
-            mirrored.changeAddress(publicIP, *port);
+            mirrored.changeAddress(publicIP, targetPort);
             return mirrored;
         } catch (const std::invalid_argument &) {
             return std::nullopt;

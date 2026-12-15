@@ -60,6 +60,9 @@ namespace network {
 
             uint16_t portRangeBegin = 0;
             uint16_t portRangeEnd = 0;
+            uint16_t publicPort = 0;
+            uint16_t mtu = 0;
+            bool enableIceUdpMux = false;
 
             uint8_t screenId = 0;
         };

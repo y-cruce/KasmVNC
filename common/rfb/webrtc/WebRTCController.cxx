@@ -696,6 +696,9 @@ network::WebRTCMediaTransport::Config WebRTCController::makeConfig(rdr::U8 scree
         c.portRangeBegin = static_cast<uint16_t>(portBegin);
         c.portRangeEnd = static_cast<uint16_t>(portEnd);
     }
+    c.publicPort = static_cast<uint16_t>(static_cast<int>(Server::webRTCPublicPort));
+    c.mtu = static_cast<uint16_t>(static_cast<int>(Server::webRTCMtu));
+    c.enableIceUdpMux = static_cast<bool>(Server::webRTCIceUdpMux);
     c.offerCodecs = webRTCOfferCodecs;
     return c;
 }
@@ -1270,6 +1273,9 @@ void WebRTCController::handleImageRequest() {
         cfg.portRangeBegin = static_cast<uint16_t>(portBegin);
         cfg.portRangeEnd = static_cast<uint16_t>(portEnd);
     }
+    cfg.publicPort = static_cast<uint16_t>(static_cast<int>(Server::webRTCPublicPort));
+    cfg.mtu = static_cast<uint16_t>(static_cast<int>(Server::webRTCMtu));
+    cfg.enableIceUdpMux = static_cast<bool>(Server::webRTCIceUdpMux);
 
     sendIceServers(iceSnapshot);
 

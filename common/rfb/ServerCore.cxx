@@ -344,6 +344,18 @@ rfb::IntParameter rfb::Server::webRTCPortRangeEnd("WebRTCPortRangeEnd",
     "Each screen's PeerConnection uses at least one port, so size the range for "
     "clients x screens (x2 while a codec switch is in flight).",
     0, 0, 65535);
+rfb::IntParameter rfb::Server::webRTCPublicPort("WebRTCPublicPort",
+    "External UDP port advertised with PublicIP for NAT/NodePort port mapping "
+    "(0 = keep the local bound UDP port).",
+    0, 0, 65535);
+rfb::IntParameter rfb::Server::webRTCMtu("WebRTCMtu",
+    "Maximum UDP MTU for WebRTC ICE/RTP (0 = libdatachannel default 1280). "
+    "Set e.g. 1200 for VPN tunnels with MTU 1280 to avoid IP fragmentation.",
+    0, 0, 65535);
+rfb::BoolParameter rfb::Server::webRTCIceUdpMux("WebRTCIceUdpMux",
+    "Multiplex all WebRTC ICE connections on a single UDP port (libjuice mux mode). "
+    "Automatically enabled when WebRTCPortRangeBegin == WebRTCPortRangeEnd > 0.",
+    false);
 rfb::IntParameter rfb::Server::groupOfPicture
 ("GroupOfPicture",
  "The number of frames to group together for encoding",

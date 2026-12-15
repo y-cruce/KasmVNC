@@ -36,6 +36,8 @@ static std::atomic<size_t> reachableDefaultServer{0};
 
 std::vector<std::string> iceStunUrls() {
 	const std::string configured = static_cast<const char *>(rfb::Server::stunServer);
+	if (network::disablesStunServers(configured))
+		return {};
 	if (network::usesDefaultStunServers(configured))
 		return network::defaultIceStunUrls(reachableDefaultServer);
 	if (const auto server = network::parseStunServer(configured))
@@ -66,6 +68,11 @@ void getPublicIP() {
 	}
 
 	const std::string configured = static_cast<const char *>(rfb::Server::stunServer);
+	if (network::disablesStunServers(configured)) {
+		vlog.error("StunServer is disabled ('%s') and PublicIP is not set; specify -publicIP",
+			configured.c_str());
+		exit(1);
+	}
 	std::optional<network::StunServer> custom;
 	if (!network::usesDefaultStunServers(configured)) {
 		custom = network::parseStunServer(configured);

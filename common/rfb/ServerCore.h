@@ -77,6 +77,9 @@ namespace rfb {
         static IntParameter webRTCMaxBitrate;
         static IntParameter webRTCPortRangeBegin;
         static IntParameter webRTCPortRangeEnd;
+        static IntParameter webRTCPublicPort;
+        static IntParameter webRTCMtu;
+        static BoolParameter webRTCIceUdpMux;
         static IntParameter groupOfPicture;
         static StringParameter driNode;
         static IntParameter udpFullFrameFrequency;

@@ -40,6 +40,10 @@ WebRTCImageTransport::WebRTCImageTransport(const Config &cfg) :
         rtcCfg.portRangeBegin = cfg.portRangeBegin;
         rtcCfg.portRangeEnd = cfg.portRangeEnd;
     }
+    if (cfg.enableIceUdpMux || (cfg.portRangeBegin > 0 && cfg.portRangeBegin == cfg.portRangeEnd))
+        rtcCfg.enableIceUdpMux = true;
+    if (cfg.mtu > 0)
+        rtcCfg.mtu = cfg.mtu;
 
     try {
         peerConnection = std::make_shared<rtc::PeerConnection>(rtcCfg);
@@ -87,7 +91,7 @@ WebRTCImageTransport::WebRTCImageTransport(const Config &cfg) :
             if (!cb)
                 return;
             cb(std::string(cand), cand.mid());
-            if (auto pub = publicIPCandidate(cand, config.publicIP))
+            if (auto pub = publicIPCandidate(cand, config.publicIP, config.publicPort))
                 cb(std::string(*pub), cand.mid());
         });
     } catch (const std::exception &e) {

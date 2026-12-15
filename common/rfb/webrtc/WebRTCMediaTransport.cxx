@@ -16,6 +16,7 @@
 #include <rfb/webrtc/RtcIceServers.h>
 #include <rfb/util.h>
 
+#include <algorithm>
 #include <cstring>
 #include <random>
 #include <sstream>
@@ -58,6 +59,10 @@ WebRTCMediaTransport::WebRTCMediaTransport(const Config &cfg) :
         rtcCfg.portRangeBegin = cfg.portRangeBegin;
         rtcCfg.portRangeEnd = cfg.portRangeEnd;
     }
+    if (cfg.enableIceUdpMux || (cfg.portRangeBegin > 0 && cfg.portRangeBegin == cfg.portRangeEnd))
+        rtcCfg.enableIceUdpMux = true;
+    if (cfg.mtu > 0)
+        rtcCfg.mtu = cfg.mtu;
     rtcCfg.forceMediaTransport = true;
 
     try {
@@ -205,7 +210,7 @@ void WebRTCMediaTransport::wireIceCallbacks() {
         if (!cb)
             return;
         cb(c, m);
-        if (auto pub = publicIPCandidate(cand, config.publicIP))
+        if (auto pub = publicIPCandidate(cand, config.publicIP, config.publicPort))
             cb(std::string(*pub), m);
     });
 }
@@ -234,19 +239,22 @@ void WebRTCMediaTransport::buildTrack(rfb::KasmVideoCodecId c, int payloadType) 
         rtpConfig = std::make_shared<rtc::RtpPacketizationConfig>(
             ssrc, "video-send", payloadType, rtc::H264RtpPacketizer::ClockRate);
 
+        const size_t maxFragSize = config.mtu > 0
+            ? std::max<size_t>(256, config.mtu > 80 ? static_cast<size_t>(config.mtu - 80) : 256)
+            : rtc::RtpPacketizer::DefaultMaxFragmentSize;
         std::shared_ptr<rtc::MediaHandler> packetizer;
         switch (c) {
             case rfb::kasmVideoH264:
-                packetizer =
-                    std::make_shared<rtc::H264RtpPacketizer>(rtc::NalUnit::Separator::StartSequence, rtpConfig);
+                packetizer = std::make_shared<rtc::H264RtpPacketizer>(
+                    rtc::NalUnit::Separator::StartSequence, rtpConfig, maxFragSize);
                 break;
             case rfb::kasmVideoH265:
-                packetizer =
-                    std::make_shared<rtc::H265RtpPacketizer>(rtc::NalUnit::Separator::StartSequence, rtpConfig);
+                packetizer = std::make_shared<rtc::H265RtpPacketizer>(
+                    rtc::NalUnit::Separator::StartSequence, rtpConfig, maxFragSize);
                 break;
             case rfb::kasmVideoAV1:
                 packetizer = std::make_shared<rtc::AV1RtpPacketizer>(
-                    rtc::AV1RtpPacketizer::Packetization::TemporalUnit, rtpConfig);
+                    rtc::AV1RtpPacketizer::Packetization::TemporalUnit, rtpConfig, maxFragSize);
                 break;
             default:
                 vlog.error("buildTrack: unsupported codec %d for screen %u", static_cast<int>(c), config.screenId);

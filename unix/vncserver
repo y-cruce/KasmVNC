@@ -2479,8 +2479,8 @@ sub DefineConfigToCLIConversion {
           KasmVNC::ConfigKey->new({
             name => "network.udp.stun_server",
             validator => KasmVNC::PatternValidator->new({
-              pattern => qr/^(auto|(?!(?:stuns|turns?):)(?:stun:)?(?:\[(?![^\]]*%)(?:$ipv6_regexp)\]|[A-Za-z0-9._-]+)(?::(?:6553[0-5]|655[0-2]\d|65[0-4]\d{2}|6[0-4]\d{3}|[1-5]\d{4}|[1-9]\d{0,3}))?)$/,
-              errorMessage => "must be 'auto' or a STUN server as hostname[:port] or stun:hostname[:port]"
+              pattern => qr/^(auto|none|off|(?!(?:stuns|turns?):)(?:stun:)?(?:\[(?![^\]]*%)(?:$ipv6_regexp)\]|[A-Za-z0-9._-]+)(?::(?:6553[0-5]|655[0-2]\d|65[0-4]\d{2}|6[0-4]\d{3}|[1-5]\d{4}|[1-9]\d{0,3}))?)$/,
+              errorMessage => "must be 'auto', 'none', 'off', or a STUN server as hostname[:port] or stun:hostname[:port]"
             }),
           })
         ],
@@ -2600,6 +2600,51 @@ sub DefineConfigToCLIConversion {
         configKeys => [
           KasmVNC::ConfigKey->new({
             name => "network.udp.force_turn",
+            type => KasmVNC::ConfigKey::BOOLEAN
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'WebRTCPublicPort',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "network.udp.public_port",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'WebRTCPortRangeBegin',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "network.udp.port_range_begin",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'WebRTCPortRangeEnd',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "network.udp.port_range_end",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'WebRTCMtu',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "network.udp.mtu",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'WebRTCIceUdpMux',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "network.udp.ice_udp_mux",
             type => KasmVNC::ConfigKey::BOOLEAN
           })
         ]

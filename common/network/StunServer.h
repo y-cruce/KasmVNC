@@ -40,6 +40,9 @@ namespace network {
     // Empty and "auto" select the built-in server list.
     bool usesDefaultStunServers(const std::string &setting);
 
+    // "none" and "off" disable STUN completely (useful with static PublicIP / NAT).
+    bool disablesStunServers(const std::string &setting);
+
     // Rejects stuns:, turn:, turns: and query parameters, which discovery cannot speak.
     std::optional<StunServer> parseStunServer(const std::string &setting);
 

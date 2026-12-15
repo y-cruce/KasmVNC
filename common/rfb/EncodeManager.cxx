@@ -515,7 +515,11 @@ bool EncodeManager::updateVideo(const Region &changed, const ScreenSet &layout, 
                 0,
                 static_cast<uint8_t>(Server::frameRate),
                 static_cast<uint8_t>(Server::groupOfPicture),
-                static_cast<uint8_t>(Server::videoQualityCRFCQP)});
+                static_cast<uint8_t>(Server::videoQualityCRFCQP),
+                static_cast<int>(Server::videoMaxBitrate),
+                static_cast<int>(Server::videoVbvBufsize),
+                static_cast<int>(Server::videoEncoderThreads),
+                static_cast<const char *>(Server::videoEncoderPreset)});
     }
 
     if (!screen_encoder_manager->sync_layout(layout, changed))

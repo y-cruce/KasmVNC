@@ -40,10 +40,21 @@ WebRTCImageTransport::WebRTCImageTransport(const Config &cfg) :
         rtcCfg.portRangeBegin = cfg.portRangeBegin;
         rtcCfg.portRangeEnd = cfg.portRangeEnd;
     }
-    if (cfg.enableIceUdpMux || (cfg.portRangeBegin > 0 && cfg.portRangeBegin == cfg.portRangeEnd))
+    if (cfg.enableIceUdpMux || (cfg.portRangeBegin > 0 && cfg.portRangeBegin == cfg.portRangeEnd)) {
         rtcCfg.enableIceUdpMux = true;
-    if (cfg.mtu > 0)
-        rtcCfg.mtu = cfg.mtu;
+        if (cfg.turn.usable()) {
+            vlog.info("WebRTCIceUdpMux is enabled: libjuice does not gather server-side TURN relay candidates in mux mode");
+        }
+    }
+    if (cfg.mtu > 0) {
+        uint16_t effectiveMtu = cfg.mtu;
+        if (effectiveMtu < 576) {
+            vlog.error("WebRTCMtu=%u is below minimum 576; clamping to 576", effectiveMtu);
+            effectiveMtu = 576;
+        }
+        config.mtu = effectiveMtu;
+        rtcCfg.mtu = effectiveMtu;
+    }
 
     try {
         peerConnection = std::make_shared<rtc::PeerConnection>(rtcCfg);
@@ -91,8 +102,17 @@ WebRTCImageTransport::WebRTCImageTransport(const Config &cfg) :
             if (!cb)
                 return;
             cb(std::string(cand), cand.mid());
-            if (auto pub = publicIPCandidate(cand, config.publicIP, config.publicPort))
-                cb(std::string(*pub), cand.mid());
+            if (auto pub = publicIPCandidate(cand, config.publicIP, config.publicPort)) {
+                const std::string dedupKey = cand.mid() + "|" + pub->address().value_or("") + "|" +
+                                             std::to_string(pub->port().value_or(0));
+                bool emit = false;
+                {
+                    std::lock_guard<std::mutex> lk(mutex);
+                    emit = emittedPublicCandidates.insert(dedupKey).second;
+                }
+                if (emit)
+                    cb(std::string(*pub), cand.mid());
+            }
         });
     } catch (const std::exception &e) {
         vlog.error("WebRTCImageTransport ctor failed: %s", e.what());

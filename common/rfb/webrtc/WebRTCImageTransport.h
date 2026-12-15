@@ -23,6 +23,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -93,6 +94,7 @@ namespace network {
         VoidCallback closedCallback;
         IceStateCallback iceStateCallback;
         LocalCandidateCallback localCandidateCallback;
+        std::set<std::string> emittedPublicCandidates;
 
         std::atomic<bool> channelOpen{false};
         std::atomic<bool> shuttingDown{false};

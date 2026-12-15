@@ -31,6 +31,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -127,6 +128,7 @@ namespace network {
         IceStateCallback iceStateCallback;
         TrackOpenCallback trackOpenCallback;
         LocalCandidateCallback localCandidateCallback;
+        std::set<std::string> emittedPublicCandidates;
 
         uint32_t ssrc;
 

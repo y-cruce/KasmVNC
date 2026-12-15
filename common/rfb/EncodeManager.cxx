@@ -193,7 +193,11 @@ EncodeManager::EncodeManager(SConnection *conn_, EncCache *encCache_, const FFmp
                 conn_->cp.height,
                 static_cast<uint8_t>(Server::frameRate),
                 static_cast<uint8_t>(Server::groupOfPicture),
-                static_cast<uint8_t>(Server::videoQualityCRFCQP)});
+                static_cast<uint8_t>(Server::videoQualityCRFCQP),
+                static_cast<int>(Server::videoMaxBitrate),
+                static_cast<int>(Server::videoVbvBufsize),
+                static_cast<int>(Server::videoEncoderThreads),
+                static_cast<const char *>(Server::videoEncoderPreset)});
     }
 
     video_mode_available = ffmpeg_available && Server::videoCodec[0];

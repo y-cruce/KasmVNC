@@ -69,7 +69,9 @@ namespace rfb {
             config.allowed_quality.max,
             backend ? backend->next_pts() : 0,
             params.max_bitrate,
-            MAX_VBV_BITS
+            params.vbv_buffer_bits > 0 ? params.vbv_buffer_bits : MAX_VBV_BITS,
+            params.threads,
+            params.preset
         };
         auto next = ffmpeg.create_encoder(settings);
         if (!next) {
@@ -95,13 +97,18 @@ namespace rfb {
 
     bool FFmpegVideoEncoder::render(const PixelBuffer *pb, bool forceKeyFrame) {
         const auto rect = layout.dimensions;
+        const int routedBitrate = maxBitrate();
+        const int effectiveBitrate = routedBitrate > 0 ? routedBitrate : static_cast<int>(Server::videoMaxBitrate);
         VideoEncoderParams params{
             rect.width() & ~1,
             rect.height() & ~1,
             static_cast<uint8_t>(Server::frameRate),
             static_cast<uint8_t>(Server::groupOfPicture),
             static_cast<uint8_t>(Server::videoQualityCRFCQP),
-            maxBitrate()
+            effectiveBitrate,
+            static_cast<int>(Server::videoVbvBufsize),
+            static_cast<int>(Server::videoEncoderThreads),
+            static_cast<const char *>(Server::videoEncoderPreset)
         };
         const bool reinit = params != current_params;
         if (reinit || !bpp) {

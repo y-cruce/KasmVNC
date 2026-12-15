@@ -49,6 +49,8 @@ public:
         // Bitrate cap in bits/s (0 = uncapped, quality-only rate control) and
         // the VBV buffer size to pair with it. Set by WebRTC congestion control.
         int max_bitrate{}, vbv_buffer_bits{};
+        int threads{};
+        std::string preset;
     };
 
     struct Packet {

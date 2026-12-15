@@ -310,6 +310,22 @@ rfb::IntParameter rfb::Server::videoQualityCRFCQP
 ("VideoQualityCRFCQP",
  "The CRF/CPQ value to use when encoding video",
  17, 0, 63);
+rfb::IntParameter rfb::Server::videoEncoderThreads
+("VideoEncoderThreads",
+ "Number of threads for software video encoding (0 = encoder default).",
+ 0, 0, 64);
+rfb::StringParameter rfb::Server::videoEncoderPreset
+("VideoEncoderPreset",
+ "Preset for software video encoders such as libx264/libx265 (e.g. ultrafast, superfast, veryfast).",
+ "ultrafast");
+rfb::IntParameter rfb::Server::videoMaxBitrate
+("VideoMaxBitrate",
+ "Optional upper bound (bits/sec) for non-WebRTC video streaming (0 = uncapped).",
+ 0, 0, 200000000);
+rfb::IntParameter rfb::Server::videoVbvBufsize
+("VideoVbvBufsize",
+ "Optional VBV buffer size in bits when bitrate capping is active (0 = default 15 Mbit).",
+ 0, 0, 200000000);
 rfb::IntParameter rfb::Server::webRTCMaxBitrate("WebRTCMaxBitrate",
     "Upper bound (bits/sec) for WebRTC video: the fixed cap. "
     "Because the encoder runs constant-quality bounded by this cap, the stream is "
@@ -331,7 +347,7 @@ rfb::IntParameter rfb::Server::webRTCPortRangeEnd("WebRTCPortRangeEnd",
 rfb::IntParameter rfb::Server::groupOfPicture
 ("GroupOfPicture",
  "The number of frames to group together for encoding",
- 24, 0, 100);
+ 24, 0, 240);
 rfb::StringParameter rfb::Server::driNode
 ("drinode",
  "Path to the hardware acceleration device (e.g. /dev/dri/renderD128)",

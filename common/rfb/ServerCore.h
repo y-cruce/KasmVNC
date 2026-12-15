@@ -70,6 +70,10 @@ namespace rfb {
         static IntParameter videoArea;
         static IntParameter videoScaling;
         static IntParameter videoQualityCRFCQP;
+        static IntParameter videoEncoderThreads;
+        static StringParameter videoEncoderPreset;
+        static IntParameter videoMaxBitrate;
+        static IntParameter videoVbvBufsize;
         static IntParameter webRTCMaxBitrate;
         static IntParameter webRTCPortRangeBegin;
         static IntParameter webRTCPortRangeEnd;

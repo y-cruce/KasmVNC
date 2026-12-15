@@ -20,6 +20,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 #include <rfb/PixelBuffer.h>
 #include "rfb/Encoder.h"
@@ -32,10 +33,15 @@ namespace rfb {
         uint8_t group_of_picture{};
         uint8_t quality{};
         int max_bitrate{};
+        int vbv_buffer_bits{};
+        int threads{};
+        std::string preset;
 
         bool operator==(const VideoEncoderParams &rhs) const noexcept {
             return width == rhs.width && height == rhs.height && frame_rate == rhs.frame_rate &&
-                   group_of_picture == rhs.group_of_picture && quality == rhs.quality && max_bitrate == rhs.max_bitrate;
+                   group_of_picture == rhs.group_of_picture && quality == rhs.quality &&
+                   max_bitrate == rhs.max_bitrate && vbv_buffer_bits == rhs.vbv_buffer_bits &&
+                   threads == rhs.threads && preset == rhs.preset;
         }
         bool operator!=(const VideoEncoderParams &rhs) const noexcept {
             return !(*this == rhs);

@@ -162,12 +162,14 @@ namespace KASMVNC_FFMPEG {
         }
 
         void set_software_options() {
+            if (settings.threads > 0)
+                context->thread_count = settings.threads;
             if (settings.name == "libsvtav1") {
                 option("preset", "12");
                 option("svtav1-params", "rtc=1");
             } else {
                 option("tune", "zerolatency");
-                option("preset", "ultrafast");
+                option("preset", settings.preset.empty() ? "ultrafast" : settings.preset.c_str());
             }
             option("crf", settings.quality);
         }

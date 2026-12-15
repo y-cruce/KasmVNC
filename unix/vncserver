@@ -2149,6 +2149,54 @@ sub DefineConfigToCLIConversion {
         ]
     }),
     KasmVNC::CliOption->new({
+        name => 'VideoEncoderThreads',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "encoding.video_streaming_mode.threads",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'VideoEncoderPreset',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "encoding.video_streaming_mode.preset",
+            validator => KasmVNC::PatternValidator->new({
+              pattern => qr/^(ultrafast|superfast|veryfast|faster|fast|medium|slow|slower|veryslow)$/,
+              errorMessage => "must be a valid x264/x265 preset name"
+            })
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'VideoMaxBitrate',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "encoding.video_streaming_mode.max_bitrate",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'VideoVbvBufsize',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "encoding.video_streaming_mode.vbv_bufsize",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
+        name => 'WebRTCMaxBitrate',
+        configKeys => [
+          KasmVNC::ConfigKey->new({
+            name => "encoding.video_streaming_mode.webrtc_max_bitrate",
+            type => KasmVNC::ConfigKey::INT
+          })
+        ]
+    }),
+    KasmVNC::CliOption->new({
         name => 'CompareFB',
         configKeys => [
           KasmVNC::ConfigKey->new({

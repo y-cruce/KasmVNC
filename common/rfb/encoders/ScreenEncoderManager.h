@@ -40,13 +40,6 @@ namespace rfb {
             std::chrono::steady_clock::time_point last_encode{};
         };
 
-        static constexpr std::chrono::milliseconds idleKeyframeThreshold{500};
-
-        // A keyframe is only worth forcing when a WebRTC peer can have missed the last one.
-        [[nodiscard]] static bool idleKeyframeDue(std::chrono::steady_clock::time_point last_encode,
-            std::chrono::steady_clock::time_point now, bool routed) {
-            return routed && last_encode.time_since_epoch().count() != 0 && (now - last_encode) > idleKeyframeThreshold;
-        }
 
         uint8_t count{};
         mask_t mask{};

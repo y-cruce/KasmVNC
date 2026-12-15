@@ -257,8 +257,8 @@ namespace rfb {
         const auto now = std::chrono::steady_clock::now();
         const auto wants_keyframe = [&](uint8_t index) {
             const auto &screen = screens[index];
-            const bool routed = screen.encoder->snapshotRouting(index);
-            return forceKeyFrame || (kf_mask & (mask_t{1} << index)) || idleKeyframeDue(screen.last_encode, now, routed);
+            screen.encoder->snapshotRouting(index);
+            return forceKeyFrame || (kf_mask & (mask_t{1} << index));
         };
 
         // Nothing from a previous tick may survive into this one.

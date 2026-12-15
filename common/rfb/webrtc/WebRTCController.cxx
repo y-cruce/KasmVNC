@@ -209,7 +209,7 @@ uint8_t WebRTCController::activeScreenMask() const {
     return static_cast<uint8_t>((1u << n) - 1);
 }
 
-void WebRTCController::forceScreenKeyframe(rdr::U8 screenId) {
+void WebRTCController::markScreenChanged(rdr::U8 screenId) {
     unsigned i = 0;
     for (const auto &s: host.layout().screens) {
         if (i++ == static_cast<unsigned>(screenId)) {
@@ -217,6 +217,10 @@ void WebRTCController::forceScreenKeyframe(rdr::U8 screenId) {
             break;
         }
     }
+}
+
+void WebRTCController::forceScreenKeyframe(rdr::U8 screenId) {
+    markScreenChanged(screenId);
     host.forceScreenKeyframe(screenId);
 }
 
@@ -307,7 +311,7 @@ void WebRTCController::tickTrailingVideoIdr() {
     inTrailingIdrTick = true;
     for (const auto &kv: webRTCScreens) {
         if (kv.second.live.transport && kv.first < MAX_WEBRTC_SCREENS && (touched & (1u << kv.first)))
-            forceScreenKeyframe(kv.first);
+            markScreenChanged(kv.first);
     }
     try {
         host.sendFramebufferUpdate();

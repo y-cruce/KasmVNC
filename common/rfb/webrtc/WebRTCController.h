@@ -178,6 +178,7 @@ namespace rfb {
     void resetPendingMedia();
     void promoteMedia(rdr::U8 screenId);
 
+    void markScreenChanged(rdr::U8 screenId);
     void forceScreenKeyframe(rdr::U8 screenId);
     // reason may be nullptr when the client already knows about the fallback.
     void moveScreenToWebSocket(rdr::U8 screenId, const char *reason);
